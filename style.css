@@ -45,3 +45,21 @@ body {
 #modal.hidden {
   display: none;
 }
+
+@media (max-width: 600px) {
+  #searchTab {
+    width: 80%;
+  }
+
+  #movieList {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .modal-box {
+    max-width: 90%;
+    max-height: 90%;
+    overflow-y: auto;
+  }
+}
