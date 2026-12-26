@@ -53,6 +53,22 @@ searchTab.addEventListener("keyup", () => {
   }
 });
 
+const categoryButtons = document.querySelectorAll(".cat-btn");
+
+async function loadCategory(path) {
+  const categoryUrl = `https://api.themoviedb.org/3/${path}api_key=${apiKey}`;
+  const response = await fetch(categoryUrl);
+  const data = await response.json();
+  showMovies(data.results);
+}
+
+categoryButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    searchTab.value = "";
+    loadCategory(button.dataset.path);
+  });
+});
+
 const modal = document.getElementById("modal");
 const modalTitle = document.getElementById("modalTitle");
 const modalOverview = document.getElementById("modalOverview");
