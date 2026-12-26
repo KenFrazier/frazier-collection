@@ -94,6 +94,39 @@ async function showTrailer(id) {
   `;
 }
 
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+let currentMovie = null;
+
+const favBtn = document.getElementById("favBtn");
+const favoritesBtn = document.getElementById("favoritesBtn");
+
+function saveFavorites() {
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+}
+
+function updateFavBtn() {
+  const isFav = favorites.some(m => m.id === currentMovie.id);
+  favBtn.textContent = isFav ? "❤ Saved" : "♡ Save to favorites";
+}
+
+favBtn.addEventListener("click", () => {
+  const isFav = favorites.some(m => m.id === currentMovie.id);
+
+  if (isFav) {
+    favorites = favorites.filter(m => m.id !== currentMovie.id);
+  } else {
+    favorites.push(currentMovie);
+  }
+
+  saveFavorites();
+  updateFavBtn();
+});
+
+favoritesBtn.addEventListener("click", () => {
+  searchTab.value = "";
+  showMovies(favorites);
+});
+
 // 2. Then the click code, in one piece
 movieList.addEventListener("click", (event) => {
   const card = event.target.closest(".movie");
@@ -101,6 +134,9 @@ movieList.addEventListener("click", (event) => {
 
   const id = Number(card.dataset.id);
   const movie = currentMovies.find(m => m.id === id);
+
+  currentMovie = movie;
+  updateFavBtn();
 
   modalTitle.textContent = movie.title;
   modalOverview.textContent = movie.overview;
