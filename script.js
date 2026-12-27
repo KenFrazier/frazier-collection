@@ -17,8 +17,8 @@ function showMovies(movies) {
 
     movieList.innerHTML += `
       <div class="movie" data-id="${movie.id}">
-        <img src="${imageUrl}${movie.poster_path}" alt="${movie.title}">
-        <h3>${movie.title}</h3>
+        <img src="${imageUrl}${movie.poster_path}" alt="${movie.title || movie.name}">
+        <h3>${movie.title || movie.name}</h3>
         <p>⭐ ${movie.vote_average.toFixed(1)}</p>
       </div>
     `;
@@ -55,17 +55,19 @@ searchTab.addEventListener("keyup", () => {
 
 const categoryButtons = document.querySelectorAll(".cat-btn");
 
-async function loadCategory(path) {
+async function loadCategory(path, type) {
   const categoryUrl = `https://api.themoviedb.org/3/${path}api_key=${apiKey}`;
   const response = await fetch(categoryUrl);
   const data = await response.json();
-  showMovies(data.results);
+
+  const list = data.results.map(m => ({ ...m, media_type: type}));
+  showMovies(list);
 }
 
 categoryButtons.forEach(button => {
   button.addEventListener("click", () => {
     searchTab.value = "";
-    loadCategory(button.dataset.path);
+    loadCategory(button.dataset.path, button.dataset.type || "movie");
   });
 });
 
@@ -77,10 +79,10 @@ const closeBtn = document.getElementById("closeBtn");
 // 1. Trailer code first (the block you pasted in the wrong place)
 const trailerBox = document.getElementById("trailerBox");
 
-async function showTrailer(id) {
+async function showTrailer(id, type) {
   trailerBox.innerHTML = "";
 
-  const videoUrl = `https://api.themoviedb.org/3/movie/${id}/videos?api_key=${apiKey}`;
+  const videoUrl = `https://api.themoviedb.org/3/${type}/${id}/videos?api_key=${apiKey}`;
   const response = await fetch(videoUrl);
   const data = await response.json();
 
@@ -127,6 +129,24 @@ favoritesBtn.addEventListener("click", () => {
   showMovies(favorites);
 });
 
+const watchBox = document.getElementById("watchBox");
+
+async function showWhereToWatch(id, type) {
+  watchBox.innerHTML = "";
+
+  const watchUrl = `https://api.themoviedb.org/3/${type}/${id}/watch/providers?api_key=${apiKey}`;
+  const response = await fetch(watchUrl);
+  const data = await response.json();
+
+  const kenya = data.results.KE;
+  if (!kenya || !kenya.flatrate) {
+    watchBox.innerHTML = `<p>Watch on: ${names}</p><small>Data by JustWatch</small>`;
+    return;
+  }
+
+  const names = kenya.flatrate.map(p => p.provider_name).join(", ");
+  watchBox.innerHTML = `<p>📺 Watch on: ${names}</p><small>Data by JustWatch</small>`;
+}
 // 2. Then the click code, in one piece
 movieList.addEventListener("click", (event) => {
   const card = event.target.closest(".movie");
@@ -134,18 +154,20 @@ movieList.addEventListener("click", (event) => {
 
   const id = Number(card.dataset.id);
   const movie = currentMovies.find(m => m.id === id);
-
+  const type = movie.media_type || "movie"
   currentMovie = movie;
   updateFavBtn();
 
-  modalTitle.textContent = movie.title;
+  modalTitle.textContent = movie.title || movie.name;
   modalOverview.textContent = movie.overview;
   modal.classList.remove("hidden");
-  showTrailer(id);
+  showTrailer(id, type);
+  showWhereToWatch(id, type);
 });
 
 // 3. Then the close code
 closeBtn.addEventListener("click", () => {
   modal.classList.add("hidden");
   trailerBox.innerHTML = "";
+  watchBox.innerHTML = "";
 });

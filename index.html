@@ -3,18 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <title>FrazierCollection</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body>
-  <h1>FrazierCollection</h1>
+  <header class="hero">
+     <h1 class="logo">Frazier<span>Collection</span></h1>
+     <p class="tagline">Movies • Series • Trailers • Where to watch</p>
+  </header>
 
   <input type="text" id="searchTab" placeholder="Search a movie...">
 
   <div id="categories">
-  <button class="cat-btn" data-path="movie/popular?">Popular</button>
+  <button class="cat-btn" data-path="movie/popular?">Movies</button>
   <button class="cat-btn" data-path="movie/top_rated?">Top rated</button>
   <button class="cat-btn" data-path="discover/movie?with_genres=28&">Action</button>
+  <button class="cat-btn" data-path="tv/popular?" data-type="tv">Series</button>
+  <button class="cat-btn" data-path="discover/movie?with_genres=16&">Animation</button>
+  <button class="cat-btn" data-path="discover/tv?with_genres=16&with_keywords=161919&" data-type="tv">Adult Animation</button>
+  <button class="cat-btn" data-path="discover/movie?with_origin_country=NG&sort_by=popularity.desc&">Nollywood</button>
+  <button class="cat-btn" data-path="discover/movie?with_watch_providers=8&watch_region=KE&">Netflix</button>
   <button class="cat-btn" data-path="discover/movie?with_genres=35&">Comedy</button>
   <button id="favoritesBtn">❤ My Favorites</button>
 </div>
@@ -28,8 +37,10 @@
     <button id="favBtn">♡ Save to favorites</button>
     <p id="modalOverview"></p>
     <div id="trailerBox"></div><div id="trailerBox"></div>
+    <div id="watchBox"></div>
   </div>
 </div>
   <script src="script.js"></script>
 </body>
 </html>
+
