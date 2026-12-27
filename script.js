@@ -1,50 +1,86 @@
+let lastUrl = "";
+let lastType = "movie";
+let page = 1;
+const loadMoreBtn = document.getElementById("loadMoreBtn");
 let currentMovies = [];
 const apiKey = "eca8d16ff260713fb20c64f1e43a7c86";
 const url = `https://api.themoviedb.org/3/movie/popular?api_key=${apiKey}`;
 
 const imageUrl = "https://image.tmdb.org/t/p/w500";
 const movieList = document.getElementById("movieList");
+const loading = document.getElementById("loading")
 
-function showMovies(movies) {
+function showMovies(movies, append = false) {
+ if (append) {
+  currentMovies = [...currentMovies, ...movies];
+ } else {
   currentMovies = movies;
   movieList.innerHTML = "";
+ }
+
+  loading.style.display = "none";
 
   movies.forEach(movie => {
     if (!movie.poster_path) {
        return;
-    }
+   }
 
-
+    const date = movie.release_date || movie.first_air_date || "";
+    const year = date.slice(0, 4);
+   
     movieList.innerHTML += `
       <div class="movie" data-id="${movie.id}">
         <img src="${imageUrl}${movie.poster_path}" alt="${movie.title || movie.name}">
         <h3>${movie.title || movie.name}</h3>
-        <p>⭐ ${movie.vote_average.toFixed(1)}</p>
+        <p>${year} • ⭐ ${movie.vote_average.toFixed(1)}</p>
       </div>
     `;
   });
 }
-async function getMovies() {
-  const response = await fetch(url);
+
+async function fetchList(baseUrl, type, append) {
+  loading.style.display = "block";
+  lastUrl = baseUrl;
+  lastType = type;
+  if (!append) page = 1;
+
+  const response = await fetch(`${baseUrl}&page=${page}`);
   const data = await response.json();
-  showMovies(data.results);
+
+  let list = data.results;
+  if (type === "multi") {
+    list = list.filter(m => m.media_type === "movie" || m.media_type === "tv");
+  } else {
+    list = list.map(m => ({ ...m, media_type: type }));
+  }
+
+  showMovies(list, append);
+  loadMoreBtn.style.display = page >= data.total_pages ? "none" : "block";
 }
+
+function getMovies() {
+  fetchList(`https://api.themoviedb.org/3/movie/popular?api_key=${apiKey}`, "movie", false);
+}
+
+function searchMovies(text) {
+  fetchList(`https://api.themoviedb.org/3/search/multi?api_key=${apiKey}&query=${encodeURIComponent(text)}`, "multi", false);
+}
+
+function loadCategory(path, type) {
+  fetchList(`https://api.themoviedb.org/3/${path}api_key=${apiKey}`, type, false);
+}
+
+loadMoreBtn.addEventListener("click", () => {
+  page++;
+  fetchList(lastUrl, lastType, true);
+});
 
 getMovies();
 
 const searchTab = document.getElementById("searchTab");
 
-
-async function searchMovies(text) {
-  const searchUrl = `https://api.themoviedb.org/3/search/movie?api_key=${apiKey}&query=${encodeURIComponent(text)}`;
-  const response = await fetch(searchUrl);
-  const data = await response.json();
-  showMovies(data.results);
-}
-
-
 searchTab.addEventListener("keyup", () => {
-  const text =searchTab.value;
+  const text = searchTab.value;
 
   if (text.trim() === "") {
     getMovies();
@@ -54,15 +90,6 @@ searchTab.addEventListener("keyup", () => {
 });
 
 const categoryButtons = document.querySelectorAll(".cat-btn");
-
-async function loadCategory(path, type) {
-  const categoryUrl = `https://api.themoviedb.org/3/${path}api_key=${apiKey}`;
-  const response = await fetch(categoryUrl);
-  const data = await response.json();
-
-  const list = data.results.map(m => ({ ...m, media_type: type}));
-  showMovies(list);
-}
 
 categoryButtons.forEach(button => {
   button.addEventListener("click", () => {
@@ -126,6 +153,7 @@ favBtn.addEventListener("click", () => {
 
 favoritesBtn.addEventListener("click", () => {
   searchTab.value = "";
+  loadMoreBtn.style.display = "none";
   showMovies(favorites);
 });
 

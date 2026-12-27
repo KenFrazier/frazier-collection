@@ -117,6 +117,26 @@ body {
   transform: scale(1.05);
 }
 
+#loading {
+  display: none;
+  font-family: "Poppins", sans-serif;
+  color: #ccc;
+  letter-spacing: 2px;
+  margin: 30px 0;
+}
+
+#loadMoreBtn {
+  display: none;
+  margin: 20px auto 40px;
+  padding: 12px 30px;
+  background: linear-gradient(90deg, #ff512f, #dd2476);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
 @media (max-width: 600px) {
   #searchTab {
     width: 80%;
